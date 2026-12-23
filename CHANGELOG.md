@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.4.0-rc.2 — 24 December 2026
+
+- Pin Checks to Ubuntu 24.04, which supports both Python 3.9 and 3.14; Ubuntu 26.04 lacks the Python 3.9 package.
+- Restore the supplementary Pages workflow after GitHub disabled it for inactivity.
+- Keep the six-device map features and actual-data screenshots from rc.1; no UI or API behavior changes.
+
 ## v2.4.0-rc.1 — 24 December 2026
 
 - Publish refreshed setup/help/wiki content and a screenshot gallery for both editions.

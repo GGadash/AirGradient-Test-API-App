@@ -1,9 +1,11 @@
-# AirGradient Test API App v2.4.0-rc.1
+# AirGradient Test API App v2.4.0-rc.2
 
 **Release candidate for testing and demonstration.** The Python + localhost app
 remains the main version; the GitHub Pages site is a supplementary snapshot viewer.
 
 ## What changed
+
+- **Publishing fix:** Checks now use Ubuntu 24.04 so both supported Python test versions can install. The supplementary Pages workflow was re-enabled after inactivity. This candidate supersedes rc.1 with the same app features and screenshots.
 
 - **Six devices:** CEA - Test Device (218382, Open Air O-1PST) is first, followed
   by the previous five. Its original API name, AQ10 CEA, remains in raw records.
@@ -27,15 +29,15 @@ remains the main version; the GitHub Pages site is a supplementary snapshot view
 
 1. Install [Python](https://www.python.org/downloads/) (3.9+ compatibility; use a
    currently supported Python 3 release) and connect to the internet.
-2. Download **AirGradient-Test-API-App-v2.4.0-rc.1.zip** from Assets and extract it.
+2. Download **AirGradient-Test-API-App-v2.4.0-rc.2.zip** from Assets and extract it.
 3. Open a terminal in that folder. Run `py serve.py` on Windows or
    `python3 serve.py` on macOS/Linux. `python serve.py` also works when configured.
 4. Open the exact localhost URL printed by Python. Keep the terminal open;
    Ctrl+C stops the server. Do not open the HTML file directly. No pip packages needed.
 
-[Start here](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.1/START_HERE.md) ·
-[Full guide](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.1/README.md) ·
-[Screenshots](https://github.com/GGadash/AirGradient-Test-API-App/tree/v2.4.0-rc.1/screenshots) ·
+[Start here](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.2/START_HERE.md) ·
+[Full guide](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.2/README.md) ·
+[Screenshots](https://github.com/GGadash/AirGradient-Test-API-App/tree/v2.4.0-rc.2/screenshots) ·
 [Wiki](https://github.com/GGadash/AirGradient-Test-API-App/wiki) ·
 [Supplementary website](https://ggadash.github.io/AirGradient-Test-API-App/)
 
@@ -68,8 +70,8 @@ CEA supplies the AQI-SL reference; Leaflet and Natural Earth support the maps.
 Original code/docs use **MIT No Attribution (MIT-0)**: use, change, share and sell
 freely; credit is optional and welcome. No warranty. AirGradient public measurements
 retain **CC BY-SA 4.0** terms; other third-party terms remain separate.
-[License](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.1/LICENSE) ·
-[Third-party notices](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.1/THIRD_PARTY_NOTICES.md).
+[License](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.2/LICENSE) ·
+[Third-party notices](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.2/THIRD_PARTY_NOTICES.md).
 
 Keep the experiments brewing: [project Ko-fi](https://ko-fi.com/s/3f1e7ff9a0) ·
 [Gadash on Ko-fi](https://ko-fi.com/gadash). Always optional; the app remains free.

@@ -2,7 +2,7 @@
 
 ## Air Quality Data: testing and demonstration
 
-**v2.4.0-rc.1 — release candidate for testing.** A local browser app for exploring
+**v2.4.0-rc.2 — release candidate for testing.** A local browser app for exploring
 AirGradient air-quality API data. Made by Akila DJ using OpenAI.
 
 **Main local app: requires an installed Python runtime and an active internet connection to get data.**
@@ -15,7 +15,7 @@ There is no requirement to publish your changes or use the same license. Provide
 as is, without warranty. Third-party materials and services keep their own terms.
 
 [Start here](START_HERE.md) ·
-[Download this release candidate](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.1) ·
+[Download this release candidate](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.2) ·
 [All releases](https://github.com/GGadash/AirGradient-Test-API-App/releases) ·
 [Project wiki](https://github.com/GGadash/AirGradient-Test-API-App/wiki) ·
 [Screenshots](#screenshots) · [Release notes](RELEASE_NOTES.md) · [Development and publishing](CONTRIBUTING.md)
@@ -130,8 +130,8 @@ listens only on your computer's loopback address.
 ## Download and run
 
 1. Install Python using the instructions above and connect to the internet.
-2. Open the [release candidate page](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.1).
-3. Under **Assets**, download `AirGradient-Test-API-App-v2.4.0-rc.1.zip`. Extract the entire ZIP to a normal folder.
+2. Open the [release candidate page](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.2).
+3. Under **Assets**, download `AirGradient-Test-API-App-v2.4.0-rc.2.zip`. Extract the entire ZIP to a normal folder.
 4. Open a terminal in the extracted folder containing `serve.py` and `AirGradient-Test-API-App.html`.
 5. Run the command for your system:
 
@@ -151,7 +151,7 @@ listens only on your computer's loopback address.
 On Windows, you can open the extracted folder in File Explorer, click its address
 bar, type `cmd`, and press Enter to open a terminal there. If `py` is unavailable
 but Python is installed, try `python serve.py`. On macOS/Linux, use
-`cd "/path/to/AirGradient-Test-API-App-v2.4.0-rc.1"` before running the command.
+`cd "/path/to/AirGradient-Test-API-App-v2.4.0-rc.2"` before running the command.
 
 Do not double-click the HTML or run files inside the ZIP viewer. Use `serve.py`,
 which supplies the API proxy. GitHub stores the source and downloads; this app's
@@ -387,9 +387,9 @@ then verifies every archived file. The ZIP includes source, documentation, and
 The runtime still requires Python and internet on the destination computer.
 
 To verify the downloaded ZIP in PowerShell, run
-`Get-FileHash .\AirGradient-Test-API-App-v2.4.0-rc.1.zip -Algorithm SHA256` and compare
+`Get-FileHash .\AirGradient-Test-API-App-v2.4.0-rc.2.zip -Algorithm SHA256` and compare
 it with the accompanying `.sha256` file. On Linux, use
-`sha256sum -c AirGradient-Test-API-App-v2.4.0-rc.1.zip.sha256`.
+`sha256sum -c AirGradient-Test-API-App-v2.4.0-rc.2.zip.sha256`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for Git and GitHub release steps.
 

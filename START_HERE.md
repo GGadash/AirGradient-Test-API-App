@@ -1,6 +1,6 @@
 # Start here — Air Quality Data with AirGradient Test API App
 
-**Version: v2.4.0-rc.1 (release candidate).** For testing and demonstration.
+**Version: v2.4.0-rc.2 (release candidate).** For testing and demonstration.
 
 [See the map screenshots](screenshots/README.md), including both main-app map styles and the supplementary preview.
 
@@ -35,7 +35,7 @@ launcher that cannot find a default Python still needs an installed/configured r
 
 ## Run in five steps
 
-1. Visit the [release page](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.1) and download **AirGradient-Test-API-App-v2.4.0-rc.1.zip** under **Assets**.
+1. Visit the [release page](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.2) and download **AirGradient-Test-API-App-v2.4.0-rc.2.zip** under **Assets**.
 2. Extract the entire ZIP. Open a terminal in the folder containing `serve.py`.
 3. Run **`py serve.py`** on Windows, or **`python3 serve.py`** on macOS/Linux.
 4. Open the exact local URL printed in the terminal, usually `http://127.0.0.1:8765/`.

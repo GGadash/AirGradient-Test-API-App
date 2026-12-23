@@ -1,6 +1,6 @@
 # AirGradient Test API App
 
-**v2.4.0-rc.1 · independent testing and demonstration project.** Made by Akila DJ
+**v2.4.0-rc.2 · independent testing and demonstration project.** Made by Akila DJ
 using OpenAI ChatGPT / Codex to test and demonstrate AirGradient API connections:
 fetch public readings, inspect fields and raw JSON, compare devices, and explore
 air-quality data on a map. Click a location or read its device card for compact
@@ -16,7 +16,7 @@ and timestamps before relying on results. AQI is an illustrative PM2.5 estimate.
 configurable devices, raw/corrected PM2.5 selection and optional authorized hourly
 history. Install [Python](https://www.python.org/downloads/) (3.9+ compatibility;
 a currently supported stable release is recommended) and keep an internet connection.
-Download and extract the [release ZIP](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.1), run
+Download and extract the [release ZIP](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.2), run
 `py serve.py` on Windows or `python3 serve.py` on macOS/Linux, then open the exact
 local address printed by Python. Keep the terminal running. No pip packages needed.
 [Full installation guide](https://github.com/GGadash/AirGradient-Test-API-App/blob/main/README.md#install-python-first).

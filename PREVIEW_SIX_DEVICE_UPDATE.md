@@ -1,7 +1,7 @@
 # Preview the six-device AirGradient update locally
 
-Local running and preview instructions for **v2.4.0-rc.1**.
-Use the [release download](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.1)
+Local running and preview instructions for **v2.4.0-rc.2**.
+Use the [release download](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.2)
 or an existing source checkout. Building or viewing locally does not publish changes.
 
 ## Main Python app

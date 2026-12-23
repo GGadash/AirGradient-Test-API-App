@@ -1,6 +1,6 @@
 # Air Quality Data — Supplementary GitHub Pages edition
 
-**Version: v2.4.0-rc.1.** [Map screenshots and credits](../screenshots/README.md).
+**Version: v2.4.0-rc.2.** [Map screenshots and credits](../screenshots/README.md).
 
 **The main product remains `serve.py` + `AirGradient-Test-API-App.html`.** This
 website is a convenient, limited public preview and is not a replacement for it.
