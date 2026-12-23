@@ -5,7 +5,7 @@ import hashlib
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-VERSION = '2.3.0-rc.2'
+VERSION = '2.4.0-rc.1'
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = f'AirGradient-Test-API-App-v{VERSION}'
 FILES = (
@@ -13,6 +13,7 @@ FILES = (
     'serve.py',
     'README.md',
     'START_HERE.md',
+    'PREVIEW_SIX_DEVICE_UPDATE.md',
     'SUPPORT.md',
     '.github/FUNDING.yml',
     'LICENSE',
@@ -39,6 +40,12 @@ FILES = (
     'wiki/Credits-and-Licensing.md',
     'wiki/Devices-and-Parameters.md',
     'wiki/Home.md',
+    'wiki/Screenshots.md',
+    'screenshots/README.md',
+    'screenshots/main-detailed-map.png',
+    'screenshots/main-pm25-circles.png',
+    'screenshots/supplementary-pm25-map.png',
+    'screenshots/supplementary-overlaps.png',
 
 )
 

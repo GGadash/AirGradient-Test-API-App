@@ -1,5 +1,14 @@
 [
   {
+    "id": 218382,
+    "name": "CEA - Test Device",
+    "displayName": "CEA - Test Device",
+    "country": "Sri Lanka",
+    "model": "O-1PST",
+    "latitude": 6.9002329,
+    "longitude": 79.9259173
+  },
+  {
     "id": 196780,
     "name": "ESYair Pro",
     "country": "Switzerland",

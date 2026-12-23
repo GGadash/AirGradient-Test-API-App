@@ -19,3 +19,7 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local account-transfer notes; exclude machine-specific handoff context from publication.
+AIRGRADIENT_TEST_API_APP_ACCOUNT_TRANSFER_AND_DEVELOPMENT_HANDOFF.md
+GENERIC_PROJECT_ACCOUNT_AND_FOLDER_HANDOFF_PLAYBOOK.md

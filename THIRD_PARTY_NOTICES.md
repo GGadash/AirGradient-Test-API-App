@@ -26,3 +26,12 @@ GitHub/Actions/Pages, unpkg and OpenAI are hosting, delivery or development serv
 with their own terms. This project does not relicense them or their trademarks.
 Courtesy to AirGradient and every monitor owner/contributor sharing data publicly,
 including EnviroScopY SA (ESYair Pro) and AirQo (Sir Apollo Kagwa Road).
+
+## CEA AQI-SL reference
+
+The PM2.5 circle-mode map rings in both editions reference the Central Environmental Authority,
+Sri Lanka, [AQI-SL Calculation & Guideline v1.0](https://www.cea.lk/web/images/pdf/airqulity/AQI-SL_Calculation_Guideline_CEA.LK_V1.0.pdf),
+Table 10 / Breakpoint Table 3 (page 23) and Table 4 (page 12). This is source
+credit for concentration thresholds and colours, not a claim of CEA endorsement
+or an official AQI calculation. The extra dark-maroon colour is a project choice.
+The guideline itself is not included in release packages or relicensed by MIT-0.

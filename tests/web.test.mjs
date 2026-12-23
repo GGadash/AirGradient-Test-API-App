@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT-0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {numberValue, displayNumber, readingState, validSnapshot, parameterRows} from '../web/app.mjs';
+import {numberValue, displayNumber, readingState, validSnapshot, parameterRows, pm25Band, measurementTime} from '../web/app.mjs';
 const now = Date.parse('2026-09-13T12:00:00Z');
 const fresh = {id: 1, fetchedAt: '2026-09-13T11:59:00Z', error: null, retained: false,
   record: {locationId: 1, pm02: 0, timestamp: '2026-09-13T11:58:00Z'}};
@@ -23,11 +23,11 @@ test('missing and future timestamps are not presented as fresh', () => {
   assert.match(readingState({...fresh, record: {...fresh.record, timestamp: '2099-01-01T00:00:00Z'}}, now).label, /future/);
 });
 test('rejects malformed published snapshots', () => {
-  const snapshot = {schemaVersion: 1, generatedAt: '2026-09-13T12:00:00Z', devices: [1,2,3,4,5].map(id => ({...fresh, id, record: {...fresh.record, locationId: id}}))};
+  const snapshot = {schemaVersion: 1, generatedAt: '2026-09-13T12:00:00Z', devices: [1,2,3,4,5,6].map(id => ({...fresh, id, record: {...fresh.record, locationId: id}}))};
   assert.ok(validSnapshot(snapshot)); assert.ok(!validSnapshot({}));
   assert.ok(!validSnapshot({...snapshot, devices: [fresh]}));
-  assert.ok(!validSnapshot({...snapshot, devices: Array(5).fill(fresh)}));
-  assert.ok(!validSnapshot({...snapshot, devices: snapshot.devices.slice(0,4)}));
+  assert.ok(!validSnapshot({...snapshot, devices: Array(6).fill(fresh)}));
+  assert.ok(!validSnapshot({...snapshot, devices: snapshot.devices.slice(0,5)}));
   assert.ok(!validSnapshot({...snapshot, generatedAt: 'bad'}));
 });
 
@@ -59,4 +59,24 @@ test('parameter lists include every returned measurement, exclude metadata and d
  assert.equal(rows.find(r=>r.key==='custom').text,'{"value":1}');
  assert.equal(rows.find(r=>r.key==='customNull').text,'N/D');
  assert.equal(new Set(keys).size,keys.length);
+});
+
+
+test('AQI-SL PM2.5 rings use every Table 10 boundary and the Table 4 colours',()=>{
+ const pairs=[[0,'#32CD32'],[25.2,'#32CD32'],[25.3,'#FFFF00'],[50.2,'#FFFF00'],[50.3,'#FF8C00'],[75.7,'#FF8C00'],[75.8,'#FF0000'],[150.4,'#FF0000'],[150.5,'#9400D3'],[250.3,'#9400D3'],[250.4,'#800000'],[400.3,'#800000'],[400.4,'#400000'],[1000,'#400000']];
+ for(const [value,color] of pairs)assert.equal(pm25Band(value).color,color,String(value));
+});
+test('ring classification matches displayed rounding and never treats missing or negative PM as green',()=>{
+ for(const [value,color] of [[25.24,'#32CD32'],[25.25,'#FFFF00'],[50.24,'#FFFF00'],[50.25,'#FF8C00'],[400.34,'#800000'],[400.35,'#400000']])assert.equal(pm25Band(value).color,color);
+ for(const value of [null,undefined,'',false,'25.3',NaN,Infinity,-Infinity,-0.01,-5])assert.equal(pm25Band(value).color,'#9AA7AF');
+ assert.equal(displayNumber(-5),'-5');
+});
+
+
+test('overlap priority uses measurement time, ignores re-collection and puts invalid/future timestamps last',()=>{
+ const old={record:{timestamp:'2026-09-13T10:00:00Z'},fetchedAt:'2026-09-13T12:00:00Z'};
+ const newer={record:{timestamp:'2026-09-13T11:58:00Z'},fetchedAt:'2026-09-13T11:59:00Z'};
+ assert.ok(measurementTime(newer,now)>measurementTime(old,now));
+ for(const row of [{},{record:{}},{record:{timestamp:'invalid'}},{record:{timestamp:'2099-01-01T00:00:00Z'}}])assert.equal(measurementTime(row,now),-Infinity);
+ assert.equal(measurementTime({...newer,retained:true,error:'failed'},now),measurementTime(newer,now));
 });

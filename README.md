@@ -2,7 +2,7 @@
 
 ## Air Quality Data: testing and demonstration
 
-**v2.3.0-rc.2 — release candidate for testing.** A local browser app for exploring
+**v2.4.0-rc.1 — release candidate for testing.** A local browser app for exploring
 AirGradient air-quality API data. Made by Akila DJ using OpenAI.
 
 **Main local app: requires an installed Python runtime and an active internet connection to get data.**
@@ -15,12 +15,21 @@ There is no requirement to publish your changes or use the same license. Provide
 as is, without warranty. Third-party materials and services keep their own terms.
 
 [Start here](START_HERE.md) ·
-[Download this release candidate](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.3.0-rc.2) ·
+[Download this release candidate](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.1) ·
 [All releases](https://github.com/GGadash/AirGradient-Test-API-App/releases) ·
 [Project wiki](https://github.com/GGadash/AirGradient-Test-API-App/wiki) ·
-[Release notes](RELEASE_NOTES.md) · [Development and publishing](CONTRIBUTING.md)
+[Screenshots](#screenshots) · [Release notes](RELEASE_NOTES.md) · [Development and publishing](CONTRIBUTING.md)
 
 ## Supplementary web preview
+
+Overlapping map circles now spread on hover/tap, with lines to their original
+locations and the newest measurement on top. The API setup link sits directly
+after the testing/demo disclaimer in the existing introduction.
+
+The supplementary map now uses 48 px PM2.5 circles with 10 px AQI-SL concentration
+colour rings. Teal/brown centres retain their status meaning.
+The displayed numbers remain PM2.5, not AQI; no 24-hour average is calculated.
+See the [colour ranges and CEA source](web/README.md#air-quality-data-map-pm25-colour-rings).
 
 **The Python + localhost app remains the main product.** For convenient viewing
 without installing Python, open the [supplementary GitHub Pages preview](https://ggadash.github.io/AirGradient-Test-API-App/).
@@ -32,7 +41,7 @@ permission-based hourly access. It does not improve underlying sensor accuracy.
 | --- | --- |
 | Install Python, run `serve.py`, open the printed local URL | Open the website; visitors need only internet and a browser |
 | Requests data on demand, subject to API cadence/cache | Displays snapshots collected on a nominal 15-minute GitHub schedule |
-| Device controls, corrected/raw selection, illustrative AQI, authorized hourly history | Five fixed devices, raw PM2.5, returned fields, world map, and published JSON |
+| Device controls, corrected/raw selection, illustrative AQI, authorized hourly history | Six fixed devices, raw PM2.5, returned fields, world map, and published JSON |
 | Tokens stay in your local server's memory | No token entry or private/authenticated data |
 
 The page labels itself as supplementary and links back to the main download.
@@ -41,16 +50,44 @@ trigger AirGradient collection. GitHub scheduling/deployment delays add latency.
 Measurement time and per-device collection time are displayed separately in UTC.
 Failures may retain earlier readings with explicit errors and original timestamps;
 missing readings remain unavailable. The browser checks for published updates every
-five minutes while visible. Readings older than 20 minutes and collection gaps over
+five minutes while visible, pausing during expanded-group or popup inspection. Readings older than 20 minutes and collection gaps over
 45 minutes are flagged. These are demo thresholds, not a service guarantee.
 
 GitHub may disable scheduled collection after 60 days without repository activity.
 If updates stop, check the [Pages workflow](https://github.com/GGadash/AirGradient-Test-API-App/actions/workflows/pages.yml)
 or use the main local app. [Full supplementary guide](web/README.md).
 
+Find the [Location IDs and full public API links below](#public-json-links-no-key)
+for device setup and current JSON results. Both app editions link to their visible
+API-links section near the top of the page.
+
+## Screenshots
+
+Captured from v2.4.0-rc.1 at **2026-12-23T16:17:03.419Z (UTC)** using actual public API records, without an API token. Screenshots are static examples, not live readings.
+
+CEA, ESYair and BANTHI returned data during capture. IDs 172350, 189917 and 76611 returned HTTP 404; the supplementary page retained older records with their original timestamps and warnings. Main-app unavailable readings remain unavailable. Values were not retouched or fabricated.
+
+[Gallery, source credits and licensing](screenshots/README.md).
+
+### Main app: detailed Air Quality Data labels
+
+![Main app: detailed Air Quality Data labels](screenshots/main-detailed-map.png)
+
+### Main app: PM2.5 circles
+
+![Main app: PM2.5 circles](screenshots/main-pm25-circles.png)
+
+### Supplementary Air Quality Data map
+
+![Supplementary Air Quality Data map](screenshots/supplementary-pm25-map.png)
+
+### Supplementary map: overlapping circles expanded
+
+![Supplementary map: overlapping circles expanded](screenshots/supplementary-overlaps.png)
+
 ## What it does
 
-View five default AirGradient device locations on a map, inspect measurements and
+View six default AirGradient device locations on a map, inspect measurements and
 raw API responses, adjust refresh and display settings, and compare returned
 parameters. Public latest data needs no API key. Optional hourly history needs
 an AirGradient token with permission for the selected locations.
@@ -93,8 +130,8 @@ listens only on your computer's loopback address.
 ## Download and run
 
 1. Install Python using the instructions above and connect to the internet.
-2. Open the [release candidate page](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.3.0-rc.2).
-3. Under **Assets**, download `AirGradient-Test-API-App-v2.3.0-rc.2.zip`. Extract the entire ZIP to a normal folder.
+2. Open the [release candidate page](https://github.com/GGadash/AirGradient-Test-API-App/releases/tag/v2.4.0-rc.1).
+3. Under **Assets**, download `AirGradient-Test-API-App-v2.4.0-rc.1.zip`. Extract the entire ZIP to a normal folder.
 4. Open a terminal in the extracted folder containing `serve.py` and `AirGradient-Test-API-App.html`.
 5. Run the command for your system:
 
@@ -114,35 +151,41 @@ listens only on your computer's loopback address.
 On Windows, you can open the extracted folder in File Explorer, click its address
 bar, type `cmd`, and press Enter to open a terminal there. If `py` is unavailable
 but Python is installed, try `python serve.py`. On macOS/Linux, use
-`cd "/path/to/AirGradient-Test-API-App-v2.3.0-rc.2"` before running the command.
+`cd "/path/to/AirGradient-Test-API-App-v2.4.0-rc.1"` before running the command.
 
 Do not double-click the HTML or run files inside the ZIP viewer. Use `serve.py`,
 which supplies the API proxy. GitHub stores the source and downloads; this app's
 Python backend does not run on GitHub Pages.
 
-## Air Quality Data locations: the five default slots
+## Air Quality Data locations: the six default slots
 
 | Slot | Location | Location ID | Country | API model |
 | --- | --- | --- | --- | --- |
-| 1 | ESYair Pro | 196780 | Switzerland | O-M-1PPSTON-CE |
-| 2 | Sir Apollo Kagwa Road | 172350 | Uganda | O-M-1PPSTON-CE |
-| 3 | BANTHI, LAMPHUN | 189546 | Thailand | O-M-1PPST-CE |
-| 4 | Sri Jayawardenepura Kotte | 189917 | Sri Lanka | O-1PST |
-| 5 | Siththimaavaa Hingun | 76611 | Maldives | O-1PS |
+| 1 | CEA - Test Device | 218382 | Sri Lanka | O-1PST |
+| 2 | ESYair Pro | 196780 | Switzerland | O-M-1PPSTON-CE |
+| 3 | Sir Apollo Kagwa Road | 172350 | Uganda | O-M-1PPSTON-CE |
+| 4 | BANTHI, LAMPHUN | 189546 | Thailand | O-M-1PPST-CE |
+| 5 | Sri Jayawardenepura Kotte | 189917 | Sri Lanka | O-1PST |
+| 6 | Siththimaavaa Hingun | 76611 | Maldives | O-1PS |
 
-ESYair Pro is the new first device; the original four keep their relative order.
-The first two are gas-equipped Max models. The third is a Max without dedicated
-NO2/O3 sensors; Settings > Max without O3/NO2 — slot 3 replaces that device.
-The final two are standard Open Air models. Identity is checked against the API
-model code, not a physical inspection. Live API names and coordinates take precedence
+CEA - Test Device is first; the previous five keep their relative order.
+The API reports its name as AQ10 CEA; that original name remains in raw records.
+Slots 2 and 3 are gas-equipped Max models. Slot 4 is a Max without dedicated
+NO2/O3 sensors; Settings > Max without O3/NO2 — slot 4 replaces that device.
+Slots 1, 5 and 6 are standard Open Air models. Identity is checked against the API
+model code, not a physical inspection. Except for the requested CEA display alias,
+live API names and coordinates take precedence
 and contributor names identify operators, not necessarily manufacturers.
 
-Both gas-equipped defaults now return `no2` and `o3` through their individual
-public current endpoints. Availability and values can change. ESYair Pro's API
+The gas-equipped models can return `no2` and `o3` through their individual
+public current endpoints. Availability and values can change. On 23 December 2026,
+CEA, ESYair and BANTHI responded during the screenshot capture; IDs 172350,
+189917 and 76611 returned HTTP 404.
+They remain configured; this app does not invent replacements. ESYair Pro's API
 contributor is EnviroScopY SA; Sir Apollo Kagwa Road's is AirQo. Courtesy to these
 contributors and every owner who makes measurements public.
 
-All five defaults are configured in both editions. Zero remains zero; negative gas
+All six defaults are configured in both editions. Zero remains zero; negative gas
 values remain visible and flagged; no devices or values are swapped to force
 positive readings. The local app fetches current API data; the supplementary page
 uses clearly labelled scheduled snapshots.
@@ -166,7 +209,7 @@ values and availability may change. No positive readings are hard-coded.
 - Map markers prioritize PM2.5 concentration and the PM2.5 AQI estimate.
 - Hold Ctrl and scroll over the map to zoom. Command also works on Mac. Normal
   scrolling moves the page; touch pinch and the + / - controls remain available.
-- Page order: map, five AQ cards, selected AQ data, comparison/API details,
+- Page order: map, six AQ cards, selected AQ data, comparison/API details,
   Timing & interpretation, Documentation & examples.
 - Each device card and location table list returned measurement fields.
 - Select a card or a location name for the full parameter/metadata table and
@@ -230,15 +273,16 @@ Compare vendor data using matching timestamps, averaging and correction settings
 ## Adding devices and upgrading
 
 Settings can add recognized AirGradient Max / standard Open Air devices by ID
-or browse their public records. The demo supports up to 41 configured slots.
+or browse their public records. The demo supports up to 42 configured slots.
 Unknown model codes are rejected rather than assumed to be AirGradient hardware.
 To support an additional documented model, update MODELS in the HTML and the
 matching model list in serve.py after checking its official model documentation.
-This version migrates saved v2.1/v2.2 settings on the same browser origin: ESYair
-Pro becomes slot 1, existing slots shift by one, and custom devices and display
-preferences are retained. It does not duplicate ESYair if already configured.
+The six-device update migrates saved v2.3 settings on the same browser origin:
+CEA becomes slot 1, existing slots shift by one, and custom devices and display
+preferences are retained. CEA is not duplicated if already configured. Older
+v2.1/v2.2 settings first receive the previous ESYair migration.
 Saved settings at a different localhost port remain separate browser storage.
-Restore five default slots resets the device list. Preferences are browser-local.
+Restore six default slots resets the device list. Preferences are browser-local.
 To upgrade, stop the old server, extract this package into a new folder and run
 its serve.py. Reload the printed URL. Do not mix old and new package files.
 
@@ -259,13 +303,29 @@ its serve.py. Reload the printed URL. Do not mix old and new package files.
 
 ## Public JSON links (no key)
 
-https://api.airgradient.com/public/api/v1/world/locations/196780/measures/current
-https://api.airgradient.com/public/api/v1/world/locations/172350/measures/current
-https://api.airgradient.com/public/api/v1/world/locations/189546/measures/current
-https://api.airgradient.com/public/api/v1/world/locations/189917/measures/current
-https://api.airgradient.com/public/api/v1/world/locations/76611/measures/current
-Example: open one of these links in your browser to inspect its current JSON.
-All five locations have public JSON links; availability can change.
+Use the Location ID in the main app’s Settings & devices to add a device.
+Each link opens its current public JSON result.
+
+- **CEA - Test Device** — ID 218382<br>
+  [https://api.airgradient.com/public/api/v1/world/locations/218382/measures/current](https://api.airgradient.com/public/api/v1/world/locations/218382/measures/current)
+
+- **ESYair Pro** — ID 196780<br>
+  [https://api.airgradient.com/public/api/v1/world/locations/196780/measures/current](https://api.airgradient.com/public/api/v1/world/locations/196780/measures/current)
+
+- **Sir Apollo Kagwa Road** — ID 172350<br>
+  [https://api.airgradient.com/public/api/v1/world/locations/172350/measures/current](https://api.airgradient.com/public/api/v1/world/locations/172350/measures/current)
+
+- **BANTHI, LAMPHUN** — ID 189546<br>
+  [https://api.airgradient.com/public/api/v1/world/locations/189546/measures/current](https://api.airgradient.com/public/api/v1/world/locations/189546/measures/current)
+
+- **Sri Jayawardenepura Kotte** — ID 189917<br>
+  [https://api.airgradient.com/public/api/v1/world/locations/189917/measures/current](https://api.airgradient.com/public/api/v1/world/locations/189917/measures/current)
+
+- **Siththimaavaa Hingun** — ID 76611<br>
+  [https://api.airgradient.com/public/api/v1/world/locations/76611/measures/current](https://api.airgradient.com/public/api/v1/world/locations/76611/measures/current)
+
+All six public links are listed separately; availability can change. CEA - Test
+Device is the app display name for the API location currently named AQ10 CEA.
 
 ## Documentation and comparison
 
@@ -327,9 +387,9 @@ then verifies every archived file. The ZIP includes source, documentation, and
 The runtime still requires Python and internet on the destination computer.
 
 To verify the downloaded ZIP in PowerShell, run
-`Get-FileHash .\AirGradient-Test-API-App-v2.3.0-rc.2.zip -Algorithm SHA256` and compare
+`Get-FileHash .\AirGradient-Test-API-App-v2.4.0-rc.1.zip -Algorithm SHA256` and compare
 it with the accompanying `.sha256` file. On Linux, use
-`sha256sum -c AirGradient-Test-API-App-v2.3.0-rc.2.zip.sha256`.
+`sha256sum -c AirGradient-Test-API-App-v2.4.0-rc.1.zip.sha256`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for Git and GitHub release steps.
 
@@ -359,7 +419,7 @@ OpenStreetMap, or other third-party materials. See [THIRD_PARTY_NOTICES.md](THIR
 Existing credits identify sources; they are not an extra attribution requirement
 for this project's original code.
 
-## Compact parameter lists (v2.3.0-rc.2)
+## Compact parameter lists
 
 Click a map location to see a scrollable popup with PM2.5/AQI as the headline and
 small parameter/value rows. Device cards show the same list: PM2.5, PM10, PM1,
@@ -379,3 +439,31 @@ values remain unchanged; negative gas concentrations have a warning. Units are
 shown when known, and unknown units are explicitly left unspecified. Stale and
 retained readings keep their timestamp/status labels. Numerical compact values
 use up to six decimal places; the raw JSON retains the original response.
+
+[Preview the current six-device update locally](PREVIEW_SIX_DEVICE_UPDATE.md).
+
+
+## Main app: detailed labels or PM2.5 circles
+
+Use the large toggle in the map's **upper-right corner** to choose **Detailed
+labels** or **PM2.5 circles**. Your choice is saved in this browser; existing
+users keep detailed labels until they switch.
+
+Detailed labels retain the existing multi-line display and Map parameter
+selector. Circles show only PM2.5 with the 48 px / 10 px ring styling
+and AQI-SL concentration ranges used by the supplementary page. The number is
+PM2.5 in µg/m³, not AQI. The legend changes with the selected map style.
+
+Both modes use the same main-app records and requests through `serve.py`.
+Circles respect raw/corrected selection and current/latest-hourly-bucket mode;
+they never load the supplementary snapshot. Missing corrected PM2.5 stays
+unavailable rather than falling back to raw. The Map parameter selector is
+paused in circle mode; switching back restores its previous selection.
+Click a circle to select that device and see the full parameter popup.
+
+Circle overlaps use hover/tap/keyboard spreading and lines to actual locations,
+with the newest valid measurement in front. Esc, empty-map clicks or **Collapse
+circles** close the spread. Large custom groups use **Previous devices / Next
+devices** if necessary to fit the map. Automatic refresh waits until inspection
+is finished; manual refresh remains available. Detailed-mode AQI estimates and
+their existing scale are separate from the circle concentration legend.

@@ -17,9 +17,27 @@ export function displayNumber(value) {
   const numeric = numberValue(value);
   return numeric === null ? '—' : numeric.toLocaleString(undefined, {maximumFractionDigits: 1});
 }
+// CEA AQI-SL v1.0: Table 10 (PM2.5, one decimal) and Table 4 (colours).
+// Concentration bands only: no AQI calculation or averaging is performed.
+export const PM25_BANDS = [
+  {max:25.2, color:'#32CD32', label:'Green', range:'0.0–25.2'},
+  {max:50.2, color:'#FFFF00', label:'Yellow', range:'25.3–50.2'},
+  {max:75.7, color:'#FF8C00', label:'Orange', range:'50.3–75.7'},
+  {max:150.4, color:'#FF0000', label:'Red', range:'75.8–150.4'},
+  {max:250.3, color:'#9400D3', label:'Purple', range:'150.5–250.3'},
+  {max:400.3, color:'#800000', label:'Maroon', range:'250.4–400.3'},
+  {max:Infinity, color:'#400000', label:'Beyond range', range:'≥400.4'},
+];
+export function pm25Band(value) {
+  const numeric=numberValue(value);
+  if(numeric===null||numeric<0)return {color:'#9AA7AF',label:'Missing or invalid PM₂.₅',range:'—'};
+  // Match displayNumber's decimal rounding, including values with extra precision.
+  const displayed=Number(numeric.toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:1}));
+  return PM25_BANDS.find(band=>displayed<=band.max);
+}
 export function validSnapshot(value) {
   return value?.schemaVersion === 1 && Number.isFinite(Date.parse(value.generatedAt)) &&
-    Array.isArray(value.devices) && value.devices.length === 5 &&
+    Array.isArray(value.devices) && value.devices.length === 6 &&
     new Set(value.devices.map(row => row?.id)).size === value.devices.length &&
     value.devices.every(row => Number.isSafeInteger(row?.id) && row.id > 0 &&
       (row.record === null || (typeof row.record === 'object' && !Array.isArray(row.record) && row.record.locationId === row.id)));
@@ -46,11 +64,77 @@ export function parameterRows(record,modelCode){
  });
 }
 
+// Measurement time, not collection time, controls which overlapping device is in front.
+export function measurementTime(row, now=Date.now()) {
+  const time=Date.parse(row.record?.timestamp);
+  return Number.isFinite(time)&&time<=now+300000?time:-Infinity;
+}
+
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
   const units=Object.fromEntries(Object.entries(FIELDS).map(([k,v])=>[k,v[1]]));
   const labels=Object.fromEntries(Object.entries(FIELDS).map(([k,v])=>[k,v[0]]));
   let snapshot = null, busy = false, map = null, markers = null;
+  let entries=[], groups=[], expanded=[], legs=null, hoverTimer=null, popupView=null;
+  function resetExpansion(){
+    clearTimeout(hoverTimer);hoverTimer=null;
+    map?.closePopup();legs?.clearLayers();
+    for(const entry of expanded){entry.marker.setLatLng(entry.origin);entry.marker.setZIndexOffset(entry.normalZ||0);entry.marker.getElement()?.classList.remove('expanded');}
+    expanded=[];
+    for(const entry of entries){const badge=entry.marker.getElement()?.querySelector('.overlap-count');if(badge)badge.hidden=false;}
+    $('collapse-overlap').disabled=true;
+    $('overlap-status').textContent='Hover for a moment, tap, or press Enter on a + indicator to separate its circles. The newest valid measurement sits in front.';
+  }
+  function discoverGroups(){
+    if(!map||expanded.length)return;
+    groups=[];const remaining=new Set(entries);
+    while(remaining.size){const first=remaining.values().next().value;remaining.delete(first);const group=[first];
+      for(let i=0;i<group.length;i++)for(const entry of [...remaining]){
+        if(map.latLngToContainerPoint(group[i].origin).distanceTo(map.latLngToContainerPoint(entry.origin))<58){remaining.delete(entry);group.push(entry);}
+      }
+      group.sort((a,b)=>measurementTime(b.row)-measurementTime(a.row)||a.index-b.index);groups.push(group);
+    }
+    for(const entry of entries){entry.group=groups.find(g=>g.includes(entry));entry.marker.getElement()?.querySelector('.overlap-count')?.remove();entry.marker.getElement()?.setAttribute('aria-label',entry.title);}
+    const ordered=[...entries].sort((a,b)=>measurementTime(a.row)-measurementTime(b.row)||b.index-a.index);
+    ordered.forEach((entry,i)=>{entry.normalZ=(i+1)*10000;entry.marker.setZIndexOffset(entry.normalZ);});
+    for(const group of groups.filter(g=>g.length>1)){
+      const top=group[0],el=top.marker.getElement(),badge=element('span','+'+(group.length-1),'overlap-count');badge.setAttribute('aria-hidden','true');el.append(badge);
+      el.setAttribute('aria-label',top.title+'. '+group.length+' overlapping devices. Hover, tap or press Enter to expand.');
+    }
+    $('show-overlap').disabled=!groups.some(g=>g.length>1);
+  }
+  function expandGroup(group){
+    clearTimeout(hoverTimer);if(!group||group.length<2||expanded===group)return;
+    resetExpansion();expanded=group;const size=map.getSize(),points=group.map(e=>map.latLngToContainerPoint(e.origin));
+    let center=points.reduce((sum,p)=>sum.add(p),L.point(0,0)).divideBy(points.length);
+    const radius=Math.max(64,group.length*13),margin=radius+35;
+    center=L.point(Math.max(margin,Math.min(size.x-margin,center.x)),Math.max(margin,Math.min(size.y-margin,center.y)));
+    group.forEach((entry,i)=>{
+      const angle=group.length===2?Math.PI*i:2*Math.PI*i/group.length-Math.PI/2;
+      const target=map.containerPointToLatLng(center.add(L.point(Math.cos(angle)*radius,Math.sin(angle)*radius)));
+      L.polyline([entry.origin,target],{color:'#173240',weight:2,opacity:0.8,interactive:false}).addTo(legs);
+      L.circleMarker(entry.origin,{radius:3,color:'#173240',weight:1,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(legs);
+      entry.marker.setLatLng(target);entry.marker.setZIndexOffset(1000000-i*10000);entry.marker.getElement().classList.add('expanded');
+      const badge=entry.marker.getElement().querySelector('.overlap-count');if(badge)badge.hidden=true;
+    });
+    $('collapse-overlap').disabled=false;
+    const newest=measurementTime(group[0].row)===-Infinity?'No valid measurement timestamps; configured order shown.':'Newest: '+(group[0].row.displayName||group[0].row.name)+' · '+utc(group[0].row.record?.timestamp)+'.';
+    $('overlap-status').textContent=group.length+' circles separated. Lines end at their original locations. '+newest+' Select a circle for its details. Click empty map space or press Esc to collapse.';
+  }
+  function openEntry(entry){
+    map.closePopup();popupView=map.getCenter();
+    const popup=L.popup({maxWidth:330,maxHeight:350});configurePopup(popup);popup.setLatLng(entry.marker.getLatLng()).setContent(entry.popup).openOn(map);
+  }
+  function connectEntry(entry){
+    const el=entry.marker.getElement();el.setAttribute('aria-label',entry.title);
+    el.addEventListener('pointerenter',event=>{if(event.pointerType!=='mouse')return;clearTimeout(hoverTimer);if(!expanded.includes(entry))hoverTimer=setTimeout(()=>expandGroup(entry.group),300);});
+    el.addEventListener('pointerleave',()=>clearTimeout(hoverTimer));
+    const activate=()=>{clearTimeout(hoverTimer);if(entry.group?.length>1&&!expanded.includes(entry)){expandGroup(entry.group);return;}if(expanded.length&&!expanded.includes(entry))resetExpansion();openEntry(entry);};
+    entry.marker.on('click',activate);
+    entry.marker.on('dblclick',()=>{}); // Keep rapid repeat taps on a marker from zooming the map.
+    el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();activate();}});
+  }
+
   const utc = value => {const n=Date.parse(value);return Number.isFinite(n)?new Date(n).toISOString().replace('T',' ').replace(/\.\d{3}Z$/, ' UTC'):'Unavailable';};
   function element(tag, text, className) {const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
   function link(label, href) {const el=element('a',label);el.href=href;el.target='_blank';el.rel='noopener noreferrer';return el;}
@@ -72,7 +156,7 @@ if (typeof document !== 'undefined') {
     const open=new Set([...$('details').querySelectorAll('details[open]')].map(d=>d.id));
     $('cards').replaceChildren();$('details').replaceChildren();
     for (const row of snapshot.devices) {
-      const r=row.record, name=r?.locationName||row.name||`Location ${row.id}`, state=readingState(row,now);
+      const r=row.record, name=row.displayName||r?.locationName||row.name||`Location ${row.id}`, state=readingState(row,now);
       const card=element('article',undefined,'card');
       card.append(element('div',row.country,'country'),element('h3',name),element('div',`#${row.id} · ${r?.model||row.model}`,'small'));
       const pm=element('div',displayNumber(r?.pm02),'pm');pm.append(element('span',' µg/m³','unit'));
@@ -105,17 +189,25 @@ if (typeof document !== 'undefined') {
   function configurePopup(popup){popup.options.maxHeight=Math.max(120,Math.min(350,map.getSize().y-80));popup.options.maxWidth=Math.min(330,map.getSize().x-110);popup.options.autoPanPaddingTopLeft=L.point(42,12);popup.options.autoPanPaddingBottomRight=L.point(12,12);}
   function renderMarkers() {
     if(!map||!snapshot)return;
-    markers.clearLayers();const positions=[];
+    resetExpansion();markers.clearLayers();entries=[];groups=[];const positions=[];
     for(const row of snapshot.devices) {
       const r=row.record, live=numberValue(r?.latitude)!==null&&numberValue(r?.longitude)!==null;
       const lat=live?r.latitude:row.latitude,lon=live?r.longitude:row.longitude;
       if(numberValue(lat)===null||numberValue(lon)===null||Math.abs(lat)>90||Math.abs(lon)>180)continue;
-      const state=readingState(row),popup=element('div');
-      popup.append(element('strong',r?.locationName||row.name),element('p',displayNumber(r?.pm02)+' µg/m³ · raw PM₂.₅','popup-headline'),element('p','Parameters · scroll for the full list','parameter-hint'),compactParameters(r,r?.model||row.model),element('p',state.label,'small'),element('p','Measured: '+utc(r?.timestamp),'small'),element('p','Collected: '+utc(row.fetchedAt),'small'),element('p',live?'API coordinates':'Reference coordinates; current coordinates unavailable','small'));
-      const icon=L.divIcon({className:'marker'+(state.tone?' stale':''),html:displayNumber(r?.pm02),iconSize:[42,42],iconAnchor:[21,21]});
-      L.marker([lat,lon],{icon}).bindPopup(layer=>{configurePopup(layer.getPopup());return popup;},{maxWidth:330,maxHeight:350}).addTo(markers);positions.push([lat,lon]);
+      const state=readingState(row),popup=element('div'),band=pm25Band(r?.pm02);
+      const ringDescription=band.label+' ring · PM₂.₅ concentration reference, not an AQI score';
+      popup.append(element('strong',row.displayName||r?.locationName||row.name),element('p',displayNumber(r?.pm02)+' µg/m³ · raw PM₂.₅','popup-headline'),element('p',ringDescription,'small'),element('p','Parameters · scroll for the full list','parameter-hint'),compactParameters(r,r?.model||row.model),element('p',state.label,'small'),element('p','Measured: '+utc(r?.timestamp),'small'),element('p','Collected: '+utc(row.fetchedAt),'small'),element('p',live?'API coordinates':'Reference coordinates; current coordinates unavailable','small'));
+      const valueText=displayNumber(r?.pm02),valueLabel=element('span',valueText);
+      // Preserve long API values without letting text overlap the thick ring.
+      if(valueText.length>5)valueLabel.style.fontSize=Math.max(4,45/valueText.length)+'px';
+      const icon=L.divIcon({className:'marker'+(state.tone?' stale':''),html:valueLabel,iconSize:[48,48],iconAnchor:[24,24]});
+      const title=(row.displayName||r?.locationName||row.name)+' · '+valueText+' µg/m³ · '+ringDescription+' · '+state.label;
+      const marker=L.marker([lat,lon],{icon,title,alt:title,bubblingMouseEvents:false,keyboard:true}).addTo(markers);
+      marker.getElement().style.borderColor=band.color;positions.push([lat,lon]);
+      const entry={marker,origin:L.latLng(lat,lon),row,index:entries.length,popup,title};entries.push(entry);connectEntry(entry);
     }
-    if(positions.length)map.fitBounds(positions,{padding:[50,50],maxZoom:4});
+    if(positions.length)map.fitBounds(positions,{padding:[70,70],maxZoom:4,animate:false});
+    discoverGroups();
   }
   async function fetchJson(path) {
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
@@ -136,12 +228,21 @@ if (typeof document !== 'undefined') {
   }
   async function initMap() {
     if(!window.L){$('map-status').textContent='Map library unavailable. All readings remain accessible in cards and tables.';$('map').hidden=true;return;}
-    map=L.map('map',{scrollWheelZoom:false,fadeAnimation:false}).setView([15,60],2);markers=L.layerGroup().addTo(map);
-    map.on('resize',()=>map.closePopup());
+    map=L.map('map',{scrollWheelZoom:false,fadeAnimation:false,zoomAnimation:false,markerZoomAnimation:false}).setView([15,60],2);markers=L.layerGroup().addTo(map);legs=L.layerGroup().addTo(map);
+    map.on('popupclose',()=>{if(popupView){const center=popupView;popupView=null;map.panTo(center,{animate:false});}});
+    map.on('click',resetExpansion);map.on('dragstart zoomstart resize',resetExpansion);
+    map.on('moveend zoomend resize',()=>{if(!expanded.length)discoverGroups();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')resetExpansion();});
+    $('collapse-overlap').onclick=resetExpansion;
+    $('show-overlap').onclick=()=>{const group=groups.find(g=>g.length>1);if(group)expandGroup(group);};
     try {const land=await fetchJson('./data/world.json');L.geoJSON(land,{style:{color:'#a1b7b8',weight:0.6,fillColor:'#f4f4e9',fillOpacity:1},interactive:false}).addTo(map);map.attributionControl.addAttribution('Natural Earth (public domain)');$('map-status').textContent='Natural Earth world outline. Use map controls or pinch to zoom. Measurements can be older than collection time.';}
     catch{$('map-status').textContent='World outline unavailable. Device coordinates and readings are still shown.';}
     renderMarkers();
   }
+  for(const band of [...PM25_BANDS,{color:'#9AA7AF',range:'Missing / invalid'}]){
+    const item=element('span'),swatch=element('i');swatch.style.backgroundColor=band.color;swatch.setAttribute('aria-hidden','true');
+    item.append(swatch,document.createTextNode(band.range));$('pm25-legend').append(item);
+  }
   $('reload').onclick=reload;
-  reload();initMap();setInterval(()=>{if(!document.hidden)reload();},5*60000);
+  reload();initMap();setInterval(()=>{if(!document.hidden&&!expanded.length&&!popupView)reload();},5*60000);
 }

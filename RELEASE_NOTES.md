@@ -1,83 +1,75 @@
-# AirGradient Test API App v2.3.0-rc.2
+# AirGradient Test API App v2.4.0-rc.1
 
-**Release candidate — for testing and demonstration.** The Python + localhost app remains the main product. This update adds compact parameter/value lists to map popups and device cards in both editions.
+**Release candidate for testing and demonstration.** The Python + localhost app
+remains the main version; the GitHub Pages site is a supplementary snapshot viewer.
+
+## What changed
+
+- **Six devices:** CEA - Test Device (218382, Open Air O-1PST) is first, followed
+  by the previous five. Its original API name, AQ10 CEA, remains in raw records.
+  Existing saved preferences migrate without losing the other devices.
+- **Main-map toggle:** switch between Detailed labels and PM2.5 circles in the
+  upper-right corner. Circles use the same main-app current/hourly records and
+  raw/corrected setting. The previous parameter is restored in detailed mode.
+- **PM2.5 rings:** 48 px circles with 10 px AQI-SL concentration rings in both
+  editions. Colours follow CEA Table 10 / Breakpoint Table 3 and Table 4, including
+  green through 25.2 and yellow from 25.3 µg/m³. The custom very dark maroon starts
+  at 400.4. Numbers are concentrations, not AQI scores; no 24-hour average is computed.
+- **Overlap controls:** hover, tap or use the keyboard to spread nearby circles,
+  with lines back to their actual locations. Newest valid measurement is on top.
+  Expanded groups stay selectable; large main-app groups support paging.
+- **Clearer navigation:** all six API links are visible, one per line. The web
+  setup prompt sits inside the introduction after the testing disclaimer.
+- **Documentation and screenshots:** refreshed README, setup guide, local preview
+  guide and wiki; four actual-reading map screenshots included in the source ZIP.
 
 ## Install and run
 
-1. **Install Python** from [python.org](https://www.python.org/downloads/). Python 3.9+ is the compatibility minimum; use a currently supported stable version for a new setup. [Windows setup](https://docs.python.org/3/using/windows.html) · [macOS downloads](https://www.python.org/downloads/macos/) · [Linux guidance](https://docs.python.org/3/using/unix.html).
-2. **Connect to the internet** to fetch live API readings and load online map/library resources.
-3. Download **AirGradient-Test-API-App-v2.3.0-rc.2.zip** from this release's **Assets** and extract it.
-4. Open a terminal in the extracted folder. Run `py serve.py` on Windows or `python3 serve.py` on macOS/Linux.
-5. Open the exact local URL printed by Python. Leave the terminal open; stop it with Ctrl+C.
+1. Install [Python](https://www.python.org/downloads/) (3.9+ compatibility; use a
+   currently supported Python 3 release) and connect to the internet.
+2. Download **AirGradient-Test-API-App-v2.4.0-rc.1.zip** from Assets and extract it.
+3. Open a terminal in that folder. Run `py serve.py` on Windows or
+   `python3 serve.py` on macOS/Linux. `python serve.py` also works when configured.
+4. Open the exact localhost URL printed by Python. Keep the terminal open;
+   Ctrl+C stops the server. Do not open the HTML file directly. No pip packages needed.
 
-No extra Python packages are needed. Do not open the HTML directly.
-[Short setup guide](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.3.0-rc.2/START_HERE.md) ·
-[Full user guide](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.3.0-rc.2/README.md)
+[Start here](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.1/START_HERE.md) ·
+[Full guide](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.1/README.md) ·
+[Screenshots](https://github.com/GGadash/AirGradient-Test-API-App/tree/v2.4.0-rc.1/screenshots) ·
+[Wiki](https://github.com/GGadash/AirGradient-Test-API-App/wiki) ·
+[Supplementary website](https://ggadash.github.io/AirGradient-Test-API-App/)
 
-## Supplementary web preview
+## Data and interpretation
 
-**The Python + localhost app remains the main product.** For convenient viewing
-without installing Python, open the [supplementary GitHub Pages preview](https://ggadash.github.io/AirGradient-Test-API-App/).
-Use the main app for the fuller experience and better results when testing the API:
-on-demand upstream requests, configurable devices, correction selection, and
-permission-based hourly access. It does not improve underlying sensor accuracy.
+During screenshot capture on 23 December 2026, CEA, ESYair and BANTHI returned
+current data; IDs 172350, 189917 and 76611 returned HTTP 404. They remain configured. The main app reports
+retrieval errors; the supplementary collector can retain older records with their
+original timestamps and explicit warnings. Screenshots are examples captured at a
+particular time, not a live status report. Positive readings do not prove accuracy.
 
-| Main local app (recommended) | Supplementary website |
-| --- | --- |
-| Install Python, run `serve.py`, open the printed local URL | Open the website; visitors need only internet and a browser |
-| Requests data on demand, subject to API cadence/cache | Displays snapshots collected on a nominal 15-minute GitHub schedule |
-| Device controls, corrected/raw selection, illustrative AQI, authorized hourly history | Five fixed devices, raw PM2.5, returned fields, world map, and published JSON |
-| Tokens stay in your local server's memory | No token entry or private/authenticated data |
+Both editions list all returned measurements in cards and popups, including NO2
+and O3 in ppb where provided. N/A means known unsupported, N/D means no usable
+reading in an expected/returned field, and — means not reported or unknown support.
+This independent test/demo can contain mistakes; consult original records.
 
-The page labels itself as supplementary and links back to the main download.
-**Reload published data** only reloads the latest published snapshot; it does not
-trigger AirGradient collection. GitHub scheduling/deployment delays add latency.
-Measurement time and per-device collection time are displayed separately in UTC.
-Failures may retain earlier readings with explicit errors and original timestamps;
-missing readings remain unavailable. The browser checks for published updates every
-five minutes while visible. Readings older than 20 minutes and collection gaps over
-45 minutes are flagged. These are demo thresholds, not a service guarantee.
+## Validation and package
 
-GitHub may disable scheduled collection after 60 days without repository activity.
-If updates stop, check the [Pages workflow](https://github.com/GGadash/AirGradient-Test-API-App/actions/workflows/pages.yml)
-or use the main local app. [Full supplementary guide](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.3.0-rc.2/web/README.md).
+26 automated tests plus desktop/mobile browser checks cover device order,
+preference migration, colour boundaries, missing values, circle/detailed modes,
+raw/corrected and current/hourly inputs, overlap controls and touch popups.
+The ZIP is allowlisted and verified against its manifest; an external SHA-256
+checksum is supplied. No credentials, local server state or private handoff notes
+are included. Historical releases remain available separately.
 
-## Air Quality Data: changes in this release candidate
+## Credits, license and optional support
 
-- Click a map location to inspect PM1/2.5/10, particle count, CO2, NO2, O3, temperature, RH, pressure and all additional returned measurements in small rows.
-- Show the same parameter/value list on every device card. Keep PM2.5/AQI prominent; NO2/O3 now use the same styling as other parameters.
-- Explain **N/A** (known unsupported), **N/D** (expected or returned field without data), and **—** (not reported, support unknown), without guessing capability from absence.
-- Preserve zeros, negative-value warnings, field units, timestamps and unknown fields. Original JSON remains available.
-- Fix main-map marker clicks so the popup remains open after selecting a device; constrain popup height for scrolling on smaller screens.
-- Update guides and local/published wiki. Device order and saved preferences remain unchanged.
-- Use “Air Quality Data” in relevant app, documentation and wiki headings.
+Courtesy to AirGradient, its API team and the device owners who share data.
+CEA supplies the AQI-SL reference; Leaflet and Natural Earth support the maps.
+Original code/docs use **MIT No Attribution (MIT-0)**: use, change, share and sell
+freely; credit is optional and welcome. No warranty. AirGradient public measurements
+retain **CC BY-SA 4.0** terms; other third-party terms remain separate.
+[License](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.1/LICENSE) ·
+[Third-party notices](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.4.0-rc.1/THIRD_PARTY_NOTICES.md).
 
-## Optional project support
-
-[https://ko-fi.com/s/3f1e7ff9a0](https://ko-fi.com/s/3f1e7ff9a0) · [Gadash on Ko-fi](https://ko-fi.com/gadash).
-Support is voluntary; the app remains free under MIT-0. The repository's Sponsor section offers the same links.
-
-## License
-
-**MIT No Attribution (MIT-0).** Freely use, change, share, and sell the original
-code and documentation. Attribution is not required; optional credit to Akila DJ
-is welcome. No requirement to publish changes or use the same license. Provided
-as is, without warranty. Third-party data, libraries, and maps keep their own terms.
-
-[Full project license](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.3.0-rc.2/LICENSE) ·
-[Official MIT-0 license](https://opensource.org/license/mit-0) ·
-[Third-party notices](https://github.com/GGadash/AirGradient-Test-API-App/blob/v2.3.0-rc.2/THIRD_PARTY_NOTICES.md)
-
-## Testing scope and limitations
-
-Validation covers Python/JavaScript syntax, release ZIP integrity, data handling
-and cross-edition parameter-list consistency, including absence notation, unknown
-fields, zero/negative values and units. Browser checks exercise clicked popups,
-card values, mobile overflow and the main app's correction selector. Authenticated
-hourly history requires an authorized token and was not live-tested. This is a
-release candidate, not an accuracy certification or an official AirGradient app.
-
-The ZIP distributes the main local app plus the supplementary website source.
-Generated live snapshots are not bundled. GitHub also provides source ZIP/tar
-downloads; the named app ZIP includes an additional per-file checksum manifest.
-The supplementary hosted page is available separately at the link above.
+Keep the experiments brewing: [project Ko-fi](https://ko-fi.com/s/3f1e7ff9a0) ·
+[Gadash on Ko-fi](https://ko-fi.com/gadash). Always optional; the app remains free.

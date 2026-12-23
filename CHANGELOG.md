@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.4.0-rc.1 — 24 December 2026
+
+- Publish refreshed setup/help/wiki content and a screenshot gallery for both editions.
+
+- Add a persistent upper-right main-map toggle between existing detailed labels and PM2.5 circles. Keep the same current/hourly source and raw/corrected basis; restore the previous parameter when returning to detailed mode.
+- Reuse approved circle rings and overlap behaviour in the main app, with paging for large custom groups; clarify the supplementary GitHub link in bold.
+
+- Apply approved overlap spreading to the supplementary map: newest measurement in front, hover/tap/keyboard expansion, original-location lines and mobile popup recovery. Pause automatic reloads during inspection.
+- Move the device/API navigation paragraph into the existing introductory notice immediately after the testing/demo disclaimer.
+
+- Apply approved option B to supplementary map circles: 48 px diameter, 10 px AQI-SL PM2.5 rings, visible legend and CEA source; preserve status fills and distinguish concentrations from AQI.
+
+- Add CEA - Test Device (218382, Open Air O-1PST) first; preserve the previous five in slots 2–6 and migrate saved settings.
+- Keep its API name AQ10 CEA unchanged in original records.
+- Add prominent jump links and always-visible, line-separated full public API URLs in both editions.
+- Update current guides/wiki, fix Markdown link spacing, and use a three-column desktop layout for six cards.
+
 ## v2.3.0-rc.2 — 17 September 2026
 
 - Show compact parameter/value lists in clicked map popups and every device card in both editions, keeping PM2.5/AQI as the headline.
